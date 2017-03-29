@@ -207,3 +207,8 @@ public static void main(String[] args) throws ClassNotFoundException, SQLExcepti
 #### 전략 패턴 - Strategy Pattern
 * 개방 폐쇄 원칙
 * 자신의 기능 맥락에서 필요에 따라 변경이 필요한 알고리즘을 인터페이스를 통해 통째로 외부로 분리시키고, 이를 구현한 구체적인 알고리즘 클래스를 필요에 따라 바꿔서 사용할 수 있게 하는 디자인 패턴
+
+## 1.4 제어의 역전 (IoC)
+IoC라는 약자로 많이 사용되는 제어의 역전(Inversion of Control)
+
+### 1.4.1 오브젝트 팩토리
