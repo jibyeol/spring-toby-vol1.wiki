@@ -113,3 +113,97 @@ public class NUserDao extends UserDao {
 
 * Template Method Pattern : 슈퍼클래스에 기본적인 로직의 흐름을 만들고, 그 기능의 일부를 추상 메소드나 오버라이딩이 가능한 protected 메소드 등으로 만든 뒤 서브클래스에서 이런 메소드를 필요에 맞게 구현하여 사용하는 디자인 패턴
 * Factory Method Pattern : 서브 클래스에서 구체적인 오브젝트 생성하는 디자인 패턴
+
+## 1.3 DAO의 확장
+변화의 성격이 다른 것을 분리해서, 서로 영향을 주지 않은 채로 각각 필요한 시점에 독립적으로 변경할 수 있게 해야한다.
+
+### 1.3.1 클래스의 분리
+SimpleConnectionMaker라는 새로운 클래스를 만들어서 분리
+```
+public class UserDao {
+	
+	private SimpleConnectionMaker simpleConnectionMaker;
+	
+	public UserDao (){
+		simpleConnectionMaker = new SimpleConnectionMaker();
+	}
+...
+}
+```
+```
+public class SimpleConnectionMaker {
+
+	public Connection makeNewConnection() throws ClassNotFoundException, SQLException {
+		Class.forName("com.mysql.jdbc.Driver");
+		return DriverManager.getConnection("jdbc:mysql://localhost/toby_spring", "spring", "book");
+	}
+
+}
+```
+--> 또다시 컨넥션을 바꿀 수 없게 되었다.
+
+### 1.3.2 인터페이스의 도입
+```
+public interface ConnectionMaker {
+	Connection makeNewConnection() throws ClassNotFoundException, SQLException ;
+}
+```
+```
+public class NConnectionMaker implements ConnectionMaker {
+	@Override
+	public Connection makeNewConnection() throws ClassNotFoundException, SQLException {
+		Class.forName("com.mysql.jdbc.Driver");
+		return DriverManager.getConnection("jdbc:mysql://localhost/toby_spring", "spring", "book");
+	}
+}
+```
+```
+public class UserDao {
+	
+	private ConnectionMaker connectionMaker;
+	
+	public UserDao (){
+		connectionMaker = new NConnectionMaker();
+	}
+...
+}
+```
+
+### 1.3.3 관계설정 책임의 분리
+인터페이스를 도입했지만, 생성자에서 객체를 생성할 때, 구체적인 정보가 드러난다.
+* 클래스가 아닌 오브젝트와 오브젝트 사이의 관계를 런타임시에 설정해줘야 한다.
+* 외부에서 만든 오브젝트를 전달받으려면 메소드 파라미터나 생성자 파라미터를 이용하면 된다.
+* 런타임 오브젝트 관계를 갖는 구조로 만들어 주는 게 바로 클라이언트 책임이다. -- main() 메소드가 클라이언트라고 볼 수 있다.
+
+```
+	public UserDao (ConnectionMaker connectionMaker){
+		this.connectionMaker = connectionMaker;
+	}
+```
+```
+public static void main(String[] args) throws ClassNotFoundException, SQLException {
+	ConnectionMaker connectionMaker = new NConnectionMaker();
+	UserDao dao = new UserDao(connectionMaker);
+	...
+}
+```
+
+### 1.3.4 원칙과 패턴
+
+#### 개방 폐쇄 원칙 (OCP, Open-Closed Principle)
+1. 클래스나 모듈은 확장에는 열려 있어야 하고 변경에는 닫혀 있어야 한다.
+
+#### 객체지향 설계 원칙 (SOLID)
+* SRP(The Single Responsibility Principle) : 단일 책임 원칙
+* OCP(The Open Closed Principle) : 개방 폐쇄 원칙
+* LSP(The Liskov Subsititution Principle) : 리스코프 치환 원칙
+* ISP(The Interface Segregation Principle) : 인터페이스 분리 원칙
+* DIP(The Dependency Inversion Principle) : 의존관계 역전 원칙
+
+#### 높은 응집도와 낮은 결합도 - High Coherence and Low Coupling
+1. 높은 응집도 : 하나의 책임, 하나의 일
+2. 낮은 결합도 : object 끼리 느슨한 관계
+
+#### 전략 패턴 - Strategy Pattern
+* 개방 폐쇄 원칙
+* 자신의 기능 맥락에서 필요에 따라 변경이 필요한 알고리즘을 인터페이스를 통해 통째로 외부로 분리시키고, 이를 구현한 구체적인 알고리즘 클래스를 필요에 따라 바꿔서 사용할 수 있게 하는 디자인 패턴
