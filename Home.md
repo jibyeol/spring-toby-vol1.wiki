@@ -81,3 +81,13 @@ public class UserDao {
 2. SQL 문장을 담을 Statement를 만들고 실행
 3. 사용한 리소스 반환
 --> DAO가 많아지면 중복이 많아짐 : 스파게티 코드
+
+* getConnection() 메소드 추출해서 중복을 제거
+```
+	private Connection getConnection() throws ClassNotFoundException, SQLException{
+		Class.forName("com.mysql.jdbc.Driver");
+		Connection c = DriverManager.getConnection("jdbc:mysql://localhost/toby_spring", "spring", "book");
+		return c;
+	}
+```
+--> 리팩토링중 메소드 추출(extract method) 기법이라고 부름
