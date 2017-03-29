@@ -96,3 +96,20 @@ public class UserDao {
 다른 커넥션을 사용하는 클래스가 각각 필요하다면?
 #### 상속을 통한 확장
 getConnection()을 추상 메소드로 만듦.
+```
+	abstract public Connection getConnection() throws ClassNotFoundException, SQLException;
+```
+```
+public class NUserDao extends UserDao {
+
+	@Override
+	public Connection getConnection() throws ClassNotFoundException, SQLException {
+		Class.forName("com.mysql.jdbc.Driver");
+		return DriverManager.getConnection("jdbc:mysql://localhost/toby_spring", "spring", "book");
+	}
+}
+```
+새로운 DB 연결 방법을 적용해야 할 때는 UserDao를 상속을 통해 확장해주면 된다.
+
+* Template Method Pattern : 슈퍼클래스에 기본적인 로직의 흐름을 만들고, 그 기능의 일부를 추상 메소드나 오버라이딩이 가능한 protected 메소드 등으로 만든 뒤 서브클래스에서 이런 메소드를 필요에 맞게 구현하여 사용하는 디자인 패턴
+* Factory Method Pattern : 서브 클래스에서 구체적인 오브젝트 생성하는 디자인 패턴
