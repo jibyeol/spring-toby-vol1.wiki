@@ -5,3 +5,79 @@
 * 단위 테스트 : 오브젝트가 개대한 대로 동작하고 있는지 효과적으로 검증
 ## 1.1 초난감 DAO
 DAO(Data Access Object) : DB를 사용해 데이터를 조회하거나 조작하는 기능을 전담하다록 만든 오브젝트
+```
+package com.gstar.springbook.user.dao;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import com.gstar.springbook.user.domain.User;
+
+public class UserDao {
+
+	public void add(User user) throws ClassNotFoundException, SQLException {
+		Class.forName("com.mysql.jdbc.Driver");
+		Connection c = DriverManager.getConnection("jdbc:mysql://localhost/toby_spring", "spring", "book");
+		PreparedStatement ps = c.prepareStatement("insert into users(id, name, password) values(?, ?, ?)");;
+		ps.setString(1, user.getId());
+		ps.setString(2, user.getName());
+		ps.setString(3, user.getPassword());
+		
+		ps.executeUpdate();
+		
+		ps.close();
+		c.close();
+	}
+	
+	public User get(String id) throws ClassNotFoundException, SQLException {
+		Class.forName("com.mysql.jdbc.Driver");
+		Connection c = DriverManager.getConnection("jdbc:mysql://localhost/toby_spring", "spring", "book");
+		PreparedStatement ps = c.prepareStatement("select * from users where id = ?");
+		ps.setString(1, id);
+		ResultSet rs = ps.executeQuery();
+		rs.next();
+		User user = new User();
+		user.setId(rs.getString("id"));
+		user.setName(rs.getString("name"));
+		user.setPassword(rs.getString("password"));
+		rs.close();
+		ps.close();
+		c.close();
+		return user;
+	}
+	
+	public static void main(String[] args) throws ClassNotFoundException, SQLException {
+		UserDao dao = new UserDao();
+		
+		User user = new User();
+		user.setId("cjfrtt1234");
+		user.setName("김지별");
+		user.setPassword("password");
+		
+		dao.add(user);
+		
+		System.out.println(user.getId() + "등록 성공");
+		
+		User user2 = dao.get(user.getId());
+		System.out.println(user2.getId());
+		System.out.println(user2.getName());
+		System.out.println(user2.getPassword());
+		
+		System.out.println(user2.getId() + "조회 성공");
+	}
+}
+```
+* 매우 복잡함
+
+## 1.2 DAO의 분리
+### 1.2.1 관심사의 분리
+관심이 같은 것 끼리는 모으고, 관심이 다른 것은 따로 떨어져 있게 하는 것
+
+#### UserDao의 관심사항
+1. 커넥션 : 어떤 DB, 어떤 Driver, 로그인 정보 ...
+2. SQL 문장을 담을 Statement를 만들고 실행
+3. 사용한 리소스 반환
+--> DAO가 많아지면 중복이 많아짐 : 스파게티 코드
