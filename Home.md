@@ -339,3 +339,29 @@ public class UserDaoTest {
 4. Configuration Metadata : Application Context 또는 Bean Factory가 IoC를 적용하기 위해 사용되는 configuration. 대부분 IoC 컨테이너에 의해 관리되는 애플리케이션 오브젝트를 생성하고 구성할 떄 사용됨. 애플리케이션의 형상정보, 애플리케이션의 전체 그림이 그려진 청사진(blueprints)라고도 한다.
 5. Container 또는 IoC Container : IoC 방식으로 빈을 관리한다는 의미에서 Application Context나 Bean Factory를 Container 또는 IoC Container라고도 한다. 
 6. Spring Framework : IoC Container, Application Context를 포함해서 Spring이 제공하는 모든 기능을 통틀어 말할 때 사용한다.
+
+## 1.6 싱글톤 레지스트리와 오브젝트 스코프
+```
+		DaoFactory factory = new DaoFactory();
+		UserDao dao1ByFactory = factory.userDao();
+		UserDao dao2ByFactory = factory.userDao();
+		
+		System.out.println(dao1ByFactory);
+		System.out.println(dao2ByFactory);
+		
+		ApplicationContext context = new AnnotationConfigApplicationContext(DaoFactory.class);
+		UserDao dao1ByContext = context.getBean("userDao", UserDao.class);
+		UserDao dao2ByContext = context.getBean("userDao", UserDao.class);
+
+		System.out.println(dao1ByContext);
+		System.out.println(dao2ByContext);
+```
+**result**
+```
+com.gstar.springbook.user.dao.UserDao@66d3c617
+com.gstar.springbook.user.dao.UserDao@63947c6b
+
+com.gstar.springbook.user.dao.UserDao@631330c
+com.gstar.springbook.user.dao.UserDao@631330c
+```
+Spring Context로부터 가져온 오브젝트는 동일하다는 것을 알 수 있다.
