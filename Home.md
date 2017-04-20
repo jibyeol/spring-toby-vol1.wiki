@@ -212,3 +212,59 @@ public static void main(String[] args) throws ClassNotFoundException, SQLExcepti
 IoC라는 약자로 많이 사용되는 제어의 역전(Inversion of Control)
 
 ### 1.4.1 오브젝트 팩토리
+UserDaoTest : UserDao의 기능이 잘 동작하는지 테스트이지만 UserDao가 담당하던 어떤 ConnectionMaker 구현 클래스를 사용할지 경정하는 기능까지 있다. --> 성격이 다른 책임이나 관심사는 분리해야한다.
+
+**팩토리**
+```
+public class DaoFactory {
+	public UserDao userDao(){ // UserDao의 타입을 오브젝트를 어떻게 만들고, 어떻게 준비시킬지를 결정
+		UserDao userDao = new UserDao(new DConnectionMaker());
+		return userDao;
+	}
+}
+```
+```
+public class UserDaoTest {
+	public static void main(String[] args) throws ClassNotFoundException, SQLException {
+		UserDao dao = new DaoFactory().userDao();
+```
+DaoFactory : 애플리케이션의 컴포넌트 역할을 하는 오브젝트와 애플리케이션의 구조를 결정하는 오브젝트를 분리했다는 장점이 있다.
+
+### 1.4.2 오브젝트 팩토리의 활용
+DaoFactory에 userDao() 외의 accountDao(), messageDao() 메소드도 생기면 ConnectionMaker 구현 클래스의 오브젝트를 생성하는 코드다 메소드마다 반복된다.
+```
+public class DaoFactory {
+	public UserDao userDao(){
+		UserDao userDao = new UserDao(new DConnectionMaker());
+		return userDao;
+	}
+	public AccountDao accountDao(){
+		AccountDao accountDao = new AccountDao(new DConnectionMaker());
+		return accountDao;
+	}
+	public MessageDao messageDao(){
+		MessageDao messageDao = new MessageDao(new DConnectionMaker());
+		return messageDao;
+	}
+}
+```
+ConnectionMaker 구현 클래스르 ㄹ결정하고 오브젝트를 만드는 코드를 별도의 메소드로 뽑아내자
+```
+public class DaoFactory {
+	public UserDao userDao(){
+		UserDao userDao = new UserDao(connectionMaker());
+		return userDao;
+	}
+	public AccountDao accountDao(){
+		AccountDao accountDao = new AccountDao(connectionMaker());
+		return accountDao;
+	}
+	public MessageDao messageDao(){
+		MessageDao messageDao = new MessageDao(connectionMaker());
+		return messageDao;
+	}
+	public ConnectionMaker connectionMaker(){
+		return new DConnectionMaker();
+	}
+}
+```
