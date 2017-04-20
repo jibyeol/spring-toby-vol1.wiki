@@ -289,4 +289,52 @@ IoC를 적용함으로써 설계가 깔끔해지고 유연성이 증가하며 �
 #### 애플리케이션 컨텍스트와 설정정보
 * 빈(bean) : 스프링이 제어권을 가지고 직접 만들고 관계를 부여하는 오브젝트
 * 스프링 빈 : 스프링 컨테이너가 생성과 관계설정, 사용 등을 제어해주는 제어의 역전이 적용된 오브젝트
-* 빈 팩토리(bean factory) = 애플리케이션 컨텍스트(application context) : 빈의 생성과 관계설정 같은 제어를 담당하는 IoC 오브젝트
+* 빈 팩토리(bean fac4tory) = 애플리케이션 컨텍스트(application context) : 빈의 생성과 관계설정 같은 제어를 담당하는 IoC 오브젝트 -> 설정정보를 담고 있는 무언가를 가져와 이를 활용하는 범용적인 IoC 엔진 같은 것
+
+```
+@Configuration	// 스프링이 빈 팩토리를 위한 오브젝트 설정을 담당하는 
+		// 클래스라고 인식할 수 있도록 이 애노테이션 추가함
+		// 
+		// 애플리케이션 컨텍스트 또는 빈 팩도리가 사용할 설정정보라는 표시
+public class DaoFactory {
+	@Bean	// 오브젝트 생성을 담당하는 IoC용 메소드라는 표시
+	public UserDao userDao(){
+		UserDao userDao = new UserDao(connectionMaker());
+		return userDao;
+	}
+	@Bean
+	public ConnectionMaker connectionMaker(){
+		return new DConnectionMaker();
+	}	
+}
+```
+```
+public class UserDaoTest {
+	public static void main(String[] args) throws ClassNotFoundException, SQLException {
+		ApplicationContext context = new AnnotationConfigApplicationContext(DaoFactory.class);
+		UserDao dao = context.getBean("userDao", UserDao.class);
+```
+
+### 1.5.2 애플리케이션 컨텍스트의 동작방식
+1. Client가 ApplicationContext에게 "userDao"를 요청
+2. ApplicationContext는 userDao를 조회
+3. 없으면 DaoFactory에게 생성요청 후, DaoFactory는 ApplicationContext에 등록
+4. Client는 ApplicationContext로 부터 받은 UserDao를 가져다 사용
+
+애플리케이션 컨텍스트는 ApplicationContext 인터페이스를 구현하는데, ApplicationContext는 빈팩도리가 구현하는 BeanFactory 인터페이스를 상속하므로 애플리케이션 컨텍스트는 일종의 빈팩토리인 셈이다.
+
+#### 클라이언트는 구체적인 팩토리 클래스를 알 필요가 없다.
+오브젝트 팩토리가 아무리 많아져도 이를 알아야 하거나 직접 사용할 필요가 없다. XML 처럼 단순한 방법을 사용해 애플리케이션 컨텍스트가 사용할 IoC 설정정보를 만들 수도 있다.
+
+#### 애플리케이션 컨텍스트는 종합 IoC 서비스를 제공해준다.
+오브젝트 생성, 다른 오브젝트와의 관계설정 / 오브젝트가 만들어지는 방식, 시점, 전략 / 자동생성, 오브젝트에 대한 후처리, 정보의 조합, 설정 방식의 다변화, 인터셉팅 등등
+
+#### 애플리케이션 컨텍스트는 빈을 검색하는 다양한 방법을 제공한다.
+이름, 타입, 특별한 애노테이션으로도 검색가능하다.
+
+### 1.5.3 스프링 IoC의 용어 정리
+1. Bean : 스프링 IoC 방식으로 관리하는 오브젝트 중에서 스프링이 직접 생성과 제어를 담당하는 오브젝트
+2. Bean Factory : 스프링 IoC를 담당하는 핵심 컨테이너 - 빈 등록, 생성, 조회, 돌려줌, 그 외 부가적인 빈 관리하는 기능 담당
+3. Application Context : 빈 팩토리를 확장한 IoC 컨테이너 - Bean Factory와  기능은 동일하다. 여기에 각종 부가 서비스를 추가로 제공한다. 애플리케이션 지원 기능을 포함한 것이라고 생각하면 된다. (ApplicationContext는 BeanFactory를 상속함)
+4. Configuration Metadata : Application Context 또는 Bean Factory가 IoC를 적용하기 위해 사용되는 configuration. 대부분 IoC 컨테이너에 의해 관리되는 애플리케이션 오브젝트를 생성하고 구성할 떄 사용됨. 애플리케이션의 형상정보, 애플리케이션의 전체 그림이 그려진 청사진(blueprints)라고도 한다.
+5. Container 또는 IoC Container : 
