@@ -323,13 +323,13 @@ public class UserDaoTest {
 
 애플리케이션 컨텍스트는 ApplicationContext 인터페이스를 구현하는데, ApplicationContext는 빈팩도리가 구현하는 BeanFactory 인터페이스를 상속하므로 애플리케이션 컨텍스트는 일종의 빈팩토리인 셈이다.
 
-#### 클라이언트는 구체적인 팩토리 클래스를 알 필요가 없다.
+#### - 클라이언트는 구체적인 팩토리 클래스를 알 필요가 없다.
 오브젝트 팩토리가 아무리 많아져도 이를 알아야 하거나 직접 사용할 필요가 없다. XML 처럼 단순한 방법을 사용해 애플리케이션 컨텍스트가 사용할 IoC 설정정보를 만들 수도 있다.
 
-#### 애플리케이션 컨텍스트는 종합 IoC 서비스를 제공해준다.
+#### - 애플리케이션 컨텍스트는 종합 IoC 서비스를 제공해준다.
 오브젝트 생성, 다른 오브젝트와의 관계설정 / 오브젝트가 만들어지는 방식, 시점, 전략 / 자동생성, 오브젝트에 대한 후처리, 정보의 조합, 설정 방식의 다변화, 인터셉팅 등등
 
-#### 애플리케이션 컨텍스트는 빈을 검색하는 다양한 방법을 제공한다.
+#### - 애플리케이션 컨텍스트는 빈을 검색하는 다양한 방법을 제공한다.
 이름, 타입, 특별한 애노테이션으로도 검색가능하다.
 
 ### 1.5.3 스프링 IoC의 용어 정리
@@ -337,4 +337,5 @@ public class UserDaoTest {
 2. Bean Factory : 스프링 IoC를 담당하는 핵심 컨테이너 - 빈 등록, 생성, 조회, 돌려줌, 그 외 부가적인 빈 관리하는 기능 담당
 3. Application Context : 빈 팩토리를 확장한 IoC 컨테이너 - Bean Factory와  기능은 동일하다. 여기에 각종 부가 서비스를 추가로 제공한다. 애플리케이션 지원 기능을 포함한 것이라고 생각하면 된다. (ApplicationContext는 BeanFactory를 상속함)
 4. Configuration Metadata : Application Context 또는 Bean Factory가 IoC를 적용하기 위해 사용되는 configuration. 대부분 IoC 컨테이너에 의해 관리되는 애플리케이션 오브젝트를 생성하고 구성할 떄 사용됨. 애플리케이션의 형상정보, 애플리케이션의 전체 그림이 그려진 청사진(blueprints)라고도 한다.
-5. Container 또는 IoC Container : 
+5. Container 또는 IoC Container : IoC 방식으로 빈을 관리한다는 의미에서 Application Context나 Bean Factory를 Container 또는 IoC Container라고도 한다. 
+6. Spring Framework : IoC Container, Application Context를 포함해서 Spring이 제공하는 모든 기능을 통틀어 말할 때 사용한다.
