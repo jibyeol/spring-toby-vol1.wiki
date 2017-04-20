@@ -383,3 +383,38 @@ private 생성자,  static 메소드를 사용하지 않은 평범한 클래스�
 
 ### 1.6.2 싱글톤과 오브젝트의 상태
 여러 스레드가 동시에 접근해서 사용할 수 있으므로 상태 정보를 내부에 갖고 있지 않은 무상태 방식으로 만들어져야 한다. 요청에 대한 정보나 DB나 서버의 리소스같은 것은 파라미터와 메소드 안에서 사용하는 로컬변수를 이용하자.
+```
+public class UserDao {
+	// 초기에 설정하면 사용 중에는 바뀌지 않는 읽기 전용 인스턴스 변수
+	private ConnectionMaker connectionMaker;
+	
+	// 매번 새로운 값으로 바뀌는 정보를 담는 인스턴스 변수
+	// 심각한 문제가 발생한다. -- 어디서든 값을 바꿀 수 있음.
+	private Connection c;
+	private User user;
+
+	public User get(String id) throws ClassNotFoundException, SQLException {
+		this.c = connectionMaker.makeNewConnection();
+		PreparedStatement ps = c.prepareStatement("select * from users where id = ?");
+		ps.setString(1, id);
+		ResultSet rs = ps.executeQuery();
+		rs.next();
+		user.setId(rs.getString("id"));
+		user.setName(rs.getString("name"));
+		user.setPassword(rs.getString("password"));
+		rs.close();
+		ps.close();
+		c.close();
+		return user;
+	}
+...
+}
+```
+
+### 1.6.3 스프링 빈의 스코프
+스프링 빈의 기본 스코프는 싱글톤이다.
+
+경우에 따라서 싱글톤 외의 스코프를 갖을 수 있다.
+* prototype scope : 컨테이너에 빈을 요청할 때마다 매번 새로운 오브젝트를 만들어준다.
+* request scope : HTTP 요청이 생길 때마다 생성된다.
+* session scope : 웹 세션과 스코프가 유사하다.
