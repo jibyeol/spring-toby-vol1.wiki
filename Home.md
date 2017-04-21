@@ -432,3 +432,39 @@ IoC 컨테이너 : 객체를 생성하고 관계를 맺어주는 등의 작업
 
 #### UserDao의 의존관계
 UserDao는 (I)ConnectionMaker에 의존하고 있는 형태다. 인터페이스에 대해서 의존관계를 만들어두면 구현 클래스와의 관계는 느슨해지면서 변화에 영향을 덜 받는 상태가 되는데 이를 결합도가 낮다고 할 수 있다.
+
+DI란 아래 세 가지 조건을 충족하는 작업을 말한다.
+1. 클래스 모델이나 코드에는 런타임 시점의 의존관계(인터페이스가 아닌 실제 어떤 구현체와 의존되어있는지)가 드러나지 않는다. 그러기 위해서는 인터페이스에만 의존하고 있어야한다.
+2. 런타임 시점의 의존관계는 컨테이너나 팩토리 같은 제 3의 존재가 결정한다.
+3. 의존관게는 사용할 오브젝트에 대한 레퍼런스를 외부에 제공(주입)해줌으로써 만들어진다.
+
+런타임 관계를 맺어주는 책임을 지닌 제3의 존재 - DaoFactory, Application Context, Bean Factory, IoC Container
+
+#### UserDao의 의존관계 주입
+관계설정 책임 분리 전의 생성자
+```
+	public UserDao (ConnectionMaker connectionMaker){
+		// 둘 사이의 관계를 느슨하게 만들긴 했지만, 구체적인 클래스를 알고 있어야 한다.
+		// 런타임시 의존관계가 코드 속에 다 미리 결정되어 있다.
+		this.connectionMaker = new DConnectionMaker();
+	}
+```
+```
+	public UserDao (ConnectionMaker connectionMaker){
+		this.connectionMaker = connectionMaker;
+	}
+```
+주입이라는 건 외부에서 내부로 무엇인가를 넘겨줘야 하는 것인데, 자바에서 오브젝트에 무엇인가 넣어준다는 개념은 메소드를 실행하면서 파라미터로 오브젝트의 레퍼런스를 전달해준느 것이다. -- 생성자 메소드를 이용!
+
+이렇게 DI컨테이너에 의해 런타임 시에 오브젝트를 사용할 수 있도록 그 래퍼런스를 전달받는 과정이 마치 메소드(생성자)를 통해 DI 컨테이너가 UserDao에게 주입해주는 것과 같다고 해서 이를 의존관계 주입이라고 부른다.
+
+스프링 컨테이너의 IoC는 주로 의존관계 주입 또는 DI라는데 초점이 맞춰져있다. 그래서 스프링을 IoC Container, DI Container, DI Framework 라고 부른는 것이다.
+
+### 1.7.3 의존관계 검색과 주입
+의존관계를 맺는 방법이 외부로부터 주입이 아니라 스스로 검색을 이용하기 때문에 의존관계 검색(Dependency Lookup:DL)이라고 불리는 것도 있다. 자신이 필요로 하는 의존 오브젝트를 능동적으로 찾는다.
+```
+	public UserDao (ConnectionMaker connectionMaker){
+		DaoFactory daoFactory = new DaoFactory();
+		this.connectionMaker = daoFactory.connectionMaker();
+	}
+```
